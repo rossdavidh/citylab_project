@@ -35,6 +35,7 @@ install(TARGETS  patrol
 # Install launch files
 install(DIRECTORY
   launch
+  rviz
   DESTINATION share/${PROJECT_NAME}
 )
 
