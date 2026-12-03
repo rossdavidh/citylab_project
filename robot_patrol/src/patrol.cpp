@@ -22,7 +22,7 @@ public:
     rclcpp::SubscriptionOptions sub_options;
     sub_options.callback_group = mutuallyexclusive_group_1_;
     subscriber_laser_ = this->create_subscription<sensor_msgs::msg::LaserScan>(
-        "/fastbot_1/scan", 10,
+        "/scan", 10,
         std::bind(&Patrol::laserscan_callback, this, std::placeholders::_1),
         sub_options);
 
@@ -31,8 +31,8 @@ public:
         std::bind(&Patrol::determine_action_callback, this),
         mutuallyexclusive_group_2_);
 
-    publisher_ = this->create_publisher<geometry_msgs::msg::Twist>(
-        "/fastbot_1/cmd_vel", 10);
+    publisher_ =
+        this->create_publisher<geometry_msgs::msg::Twist>("/cmd_vel", 10);
 
     // Initialize state variables
     distance_from_obstacle_ = std::numeric_limits<float>::infinity();
@@ -66,11 +66,11 @@ private:
           static_cast<int>((270.0 / 360.0) * msg->ranges.size());
       int threeforty_degrees =
           static_cast<int>((340.0 / 360.0) * msg->ranges.size());
-      for (auto idx = 0; idx < msg->ranges.size(); idx++) {
+      /*for (auto idx = 0; idx < msg->ranges.size(); idx++) {
         RCLCPP_INFO(this->get_logger(), (std::to_string(idx) + ": " +
                                          std::to_string(msg->ranges[idx]))
                                             .c_str());
-      }
+      }*/
 
       sectors = {{"Left", {twenty_degrees + 1, ninety_degrees}},
                  {"Front_Left", {0, twenty_degrees}},
