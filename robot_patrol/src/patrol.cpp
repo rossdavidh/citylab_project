@@ -66,11 +66,11 @@ private:
           static_cast<int>((270.0 / 360.0) * msg->ranges.size());
       int threeforty_degrees =
           static_cast<int>((340.0 / 360.0) * msg->ranges.size());
-      for (auto idx = 0; idx < msg->ranges.size(); idx++) {
+      /*for (auto idx = 0; idx < msg->ranges.size(); idx++) {
         RCLCPP_INFO(this->get_logger(), (std::to_string(idx) + ": " +
                                          std::to_string(msg->ranges[idx]))
                                             .c_str());
-      }
+      }*/
 
       sectors = {{"Left", {twenty_degrees + 1, ninety_degrees}},
                  {"Front_Left", {0, twenty_degrees}},

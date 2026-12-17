@@ -12,8 +12,6 @@ find_package(std_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
 
-#Include directories
-include_directories(include)
 
 #Create executables
 add_executable(patrol src/patrol.cpp)
@@ -37,12 +35,6 @@ install(DIRECTORY
   launch
   rviz
   DESTINATION share/${PROJECT_NAME}
-)
-
-# Install header files
-install(DIRECTORY
-  include/
-  DESTINATION include/
 )
 
 if(BUILD_TESTING)
