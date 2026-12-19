@@ -1,20 +1,17 @@
 #include <algorithm>
 #include <array>
 #include <cctype>
+#include <cmath>
 #include <memory>
 #include <string>
 #include <utility>
 
-#include <geometry_msgs/msg/twist.hpp>
 #include <get_direction_srv/srv/get_direction.hpp>
 #include <rclcpp/rclcpp.hpp>
 
 class DirectionService : public rclcpp::Node {
 public:
   DirectionService() : Node("direction_service") {
-    // Publisher for movement commands
-    publisher_ =
-        this->create_publisher<geometry_msgs::msg::Twist>("/cmd_vel", 10);
 
     // Create the custom Service Server
     service_ = this->create_service<get_direction_srv::srv::GetDirection>(
@@ -37,50 +34,68 @@ private:
     auto total_dist_sec_front = 0.0;
     auto total_dist_sec_left = 0.0;
     auto laser_data = request->laser_data;
-    auto min_dist_sec_front = laser_data->range_max;
+    auto min_dist_sec_front = laser_data.range_max;
+    int idx_max = static_cast<int>(laser_data.ranges.size()) - 1;
 
     // if this is our first call, define the sector ranges
     if ((sectors["Left"].first < 1) && (sectors["Left"].second < 1)) {
-      int ninety_degrees =
-          static_cast<int>((90.0 / 360.0) * msg->ranges.size());
-      int onefifty_degrees =
-          static_cast<int>((150.0 / 360.0) * msg->ranges.size());
-      int twoten_degrees =
-          static_cast<int>((210.0 / 360.0) * msg->ranges.size());
-      int twoseventy_degrees =
-          static_cast<int>((270.0 / 360.0) * msg->ranges.size());
-      sectors = {{"Left", {ninety_degrees, onefifty_degrees}},
-                 {"Front", {onefifty_degrees + 1, twoten_degrees}},
-                 {"Right", {twoten_degrees + 1, twoseventy_degrees}}};
+      auto rad_conv = M_PI / 180;
+      int thirty_deg =
+          static_cast<int>(((30 * rad_conv) - laser_data.angle_min) /
+                           laser_data.angle_increment);
+      int ninety_deg =
+          static_cast<int>(((90 * rad_conv) - laser_data.angle_min) /
+                           laser_data.angle_increment);
+      int twoseventy_deg =
+          static_cast<int>(((270 * rad_conv) - laser_data.angle_min) /
+                           laser_data.angle_increment);
+      int threethirty_deg =
+          static_cast<int>(((330 * rad_conv) - laser_data.angle_min) /
+                           laser_data.angle_increment);
+      sectors = {{"Right", {twoseventy_deg, threethirty_deg}},
+                 {"Front_left", {threethirty_deg + 1, idx_max}},
+                 {"Front_right", {0, thirty_deg}},
+                 {"Left", {thirty_deg + 1, ninety_deg}}};
+      /*RCLCPP_INFO(this->get_logger(),
+                  ("Left: " + std::to_string(twoseventy_deg) + ", " +
+                   std::to_string(threethirty_deg))
+                      .c_str());
+      RCLCPP_INFO(this->get_logger(),
+                  ("Front: " + std::to_string(threethirty_deg + 1) + ", " +
+                   std::to_string(thirty_deg))
+                      .c_str());
+      RCLCPP_INFO(this->get_logger(),
+                  ("Right: " + std::to_string(thirty_deg + 1) + ", " +
+                   std::to_string(ninety_deg))
+                      .c_str());*/
     }
-
+    min_dist_sec_front = laser_data.range_max;
     // find total dist for each sector
     for (const auto &sector : sectors) {
       int start_idx = sector.second.first;
       int end_idx = sector.second.second;
+      auto dist = laser_data.range_min;
 
       // Ensure the index range is within bounds
-      if (start_idx < static_cast<int>(laser_data->ranges.size()) &&
-          end_idx < static_cast<int>(laser_data->ranges.size())) {
+      if ((start_idx <= idx_max) && (end_idx <= idx_max)) {
 
         for (auto it = start_idx; it != end_idx; it++) {
-          auto dist = laser_data->ranges[it];
-          // reject invalid values; any comparison to na returns false,
-          // so must use not() to exclude na also
-          if (not(dist > range_min)) {
-            continue;
-          } else if (not(dist < range_max)) {
+          if (std::isnan(dist)) {
             continue;
           }
           // treat inf as range_max
           if (!std::isfinite(dist)) {
-            dist = laser_data->range_max;
+            dist = laser_data.range_max;
+          } else {
+            dist = laser_data.ranges[it];
           }
+
           if (sector.first == "Left") {
             total_dist_sec_left += dist;
           } else if (sector.first == "Right") {
             total_dist_sec_right += dist;
-          } else if (sector.first == "Front") {
+          } else if ((sector.first == "Front_left") ||
+                     (sector.first == "Front_right")) {
             total_dist_sec_front += dist;
             if (dist < min_dist_sec_front) {
               min_dist_sec_front = dist;
@@ -90,25 +105,37 @@ private:
                          "Sector map has invalid sector name!");
           }
         }
-      }
-      auto answer = "";
-      if (min_dist_sec_front < 0.35) {
-        answer = "Front";
-      } else if (total_dist_sec_left > total_dist_sec_right) {
-        answer = "Left";
       } else {
-        answer = "Right";
+        RCLCPP_ERROR(this->get_logger(),
+                     ("odd index: " + std::to_string(start_idx) + ", " +
+                      std::to_string(end_idx))
+                         .c_str());
       }
-
-      response->direction = answer;
     }
+    auto answer = "";
+    /*RCLCPP_INFO(this->get_logger(),
+                ("mflr: " + std::to_string(min_dist_sec_front) + ", " +
+                 std::to_string(total_dist_sec_front) + ", " +
+                 std::to_string(total_dist_sec_left) + ", " +
+                 std::to_string(total_dist_sec_right))
+                    .c_str());*/
+    if (min_dist_sec_front > 0.35) {
+      answer = "Front";
+    } else if (total_dist_sec_left > total_dist_sec_right) {
+      answer = "Left";
+    } else {
+      answer = "Right";
+    }
+
+    response->direction = answer;
   }
 
 private:
-  rclcpp::Publisher<geometry_msgs::msg::Twist>::SharedPtr publisher_;
   rclcpp::Service<get_direction_srv::srv::GetDirection>::SharedPtr service_;
-  std::map<std::string, std::pair<int, int>> sectors = {
-      {"Right", {0, 0}}, {"Front" {0, 0}}, {"Left", {0, 0}}};
+  std::map<std::string, std::pair<int, int>> sectors = {{"Right", {0, 0}},
+                                                        {"Front_left", {0, 0}},
+                                                        {"Front_right", {0, 0}},
+                                                        {"Left", {0, 0}}};
 };
 
 int main(int argc, char **argv) {
