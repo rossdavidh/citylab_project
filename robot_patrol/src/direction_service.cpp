@@ -19,7 +19,7 @@ public:
         std::bind(&DirectionService::handle_direction_request, this,
                   std::placeholders::_1, std::placeholders::_2));
 
-    RCLCPP_INFO(this->get_logger(), "Direction Server initialized");
+    RCLCPP_INFO(this->get_logger(), "Service Server Ready");
   }
 
 private:
@@ -29,7 +29,8 @@ private:
       std::shared_ptr<get_direction_srv::srv::GetDirection::Response>
           response) {
 
-    (void)request;
+    //(void)request;
+    RCLCPP_INFO(this->get_logger(), "Request Received");
     auto total_dist_sec_right = 0.0;
     auto total_dist_sec_front = 0.0;
     auto total_dist_sec_left = 0.0;
@@ -128,6 +129,7 @@ private:
     }
 
     response->direction = answer;
+    RCLCPP_INFO(this->get_logger(), "Request Completed");
   }
 
 private:

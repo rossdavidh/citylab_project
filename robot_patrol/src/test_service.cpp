@@ -51,7 +51,7 @@ public:
                   name_service.c_str());
     }
 
-    RCLCPP_INFO(this->get_logger(), "Test service Node Ready...");
+    RCLCPP_INFO(this->get_logger(), "Client Ready");
   }
 
 private:
@@ -71,9 +71,11 @@ private:
               rclcpp::Client<get_direction_srv::srv::GetDirection>::SharedFuture
                   future) {
             auto response = future.get();
-            RCLCPP_INFO(this->get_logger(), response->direction.c_str());
+            RCLCPP_INFO(this->get_logger(), "Response Received");
+            // RCLCPP_INFO(this->get_logger(), response->direction.c_str());
           };
       client_->async_send_request(request, result_callback);
+      RCLCPP_INFO(this->get_logger(), "Request Sent");
     }
   }
 

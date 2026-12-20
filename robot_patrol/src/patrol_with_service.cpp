@@ -53,7 +53,7 @@ public:
                   "Service %s not available, waiting again...",
                   name_service.c_str());
     }
-
+    RCLCPP_INFO(this->get_logger(), "Client Ready");
     RCLCPP_INFO(this->get_logger(), "Patrol Node Ready...");
   }
 
@@ -74,6 +74,7 @@ private:
               rclcpp::Client<get_direction_srv::srv::GetDirection>::SharedFuture
                   future) {
             auto response = future.get();
+            RCLCPP_INFO(this->get_logger(), "Response Received");
             // RCLCPP_INFO(this->get_logger(), response->direction.c_str());
             auto direction_ = response->direction.c_str();
             auto action = geometry_msgs::msg::Twist();
@@ -94,6 +95,7 @@ private:
             publisher_->publish(action);
           };
       client_->async_send_request(request, result_callback);
+      RCLCPP_INFO(this->get_logger(), "Request Sent");
     }
   }
 
