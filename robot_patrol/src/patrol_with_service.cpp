@@ -80,10 +80,10 @@ private:
             if (strcmp(direction_, "Front") == 0) {
               action.linear.x = 0.1; // Move forward
               action.angular.z = 0.0;
-            } else if (strcmp(direction_, "Left")) {
+            } else if (strcmp(direction_, "Left") == 0) {
               action.linear.x = 0.1;
               action.angular.z = 0.5; // Turn left
-            } else if (strcmp(direction_, "Right")) {
+            } else if (strcmp(direction_, "Right") == 0) {
               action.linear.x = 0.1;
               action.angular.z = -0.5; // Turn right
             } else {
