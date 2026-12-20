@@ -113,12 +113,12 @@ private:
       }
     }
     auto answer = "";
-    RCLCPP_INFO(this->get_logger(),
+    /*RCLCPP_INFO(this->get_logger(),
                 ("mflr: " + std::to_string(min_dist_sec_front) + ", " +
                  std::to_string(total_dist_sec_front) + ", " +
                  std::to_string(total_dist_sec_left) + ", " +
                  std::to_string(total_dist_sec_right))
-                    .c_str());
+                    .c_str());*/
     if (min_dist_sec_front > 0.35) {
       answer = "Front";
     } else if (total_dist_sec_left > total_dist_sec_right) {

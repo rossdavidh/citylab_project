@@ -74,7 +74,7 @@ private:
               rclcpp::Client<get_direction_srv::srv::GetDirection>::SharedFuture
                   future) {
             auto response = future.get();
-            RCLCPP_INFO(this->get_logger(), response->direction.c_str());
+            // RCLCPP_INFO(this->get_logger(), response->direction.c_str());
             auto direction_ = response->direction.c_str();
             auto action = geometry_msgs::msg::Twist();
             if (strcmp(direction_, "Front") == 0) {
@@ -96,29 +96,6 @@ private:
       client_->async_send_request(request, result_callback);
     }
   }
-  /*void determine_action_callback() {
-
-    // Determine suggested action based on detection
-    auto action = geometry_msgs::msg::Twist();
-    // FIXME: call service to receive direction_
-    auto direction_ = "Right";
-    // If an obstacle is detected in either front sector, continue turning
-    if (strcmp(direction_, "Front") == 0) {
-      action.linear.x = 0.1; // Move forward
-      action.angular.z = 0.0;
-    } else if (strcmp(direction_, "Left")) {
-      action.linear.x = 0.1;
-      action.angular.z = 0.5; // Turn left
-    } else if (strcmp(direction_, "Right")) {
-      action.linear.x = 0.1;
-      action.angular.z = -0.5; // Turn right
-    } else {
-      RCLCPP_ERROR(this->get_logger(),
-                   "Invalid direciton received from service");
-    }
-
-    publisher_->publish(action);
-  }*/
 
 private:
   rclcpp::CallbackGroup::SharedPtr mutuallyexclusive_group_1_;
