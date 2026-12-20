@@ -13,11 +13,20 @@ find_package(sensor_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(get_direction_srv REQUIRED)
 
+add_executable(patrol_with_service src/patrol_with_service.cpp)
+ament_target_dependencies(patrol_with_service
+  rclcpp
+  get_direction_srv
+  sensor_msgs
+)
+
 add_executable(direction_service src/direction_service.cpp)
 ament_target_dependencies(direction_service
   rclcpp
   get_direction_srv
+  std_msgs
   sensor_msgs
+  geometry_msgs
 )
 
 add_executable(test_direction_service src/test_service.cpp)
@@ -43,7 +52,7 @@ ament_target_dependencies(patrol
 
 
 #Install executables
-install(TARGETS  patrol direction_service test_direction_service
+install(TARGETS  patrol direction_service test_direction_service patrol_with_service
   DESTINATION lib/${PROJECT_NAME}
 )
 
