@@ -24,7 +24,7 @@ public:
     rclcpp::SubscriptionOptions sub_options;
     sub_options.callback_group = mutuallyexclusive_group_1_;
     subscriber_laser_ = this->create_subscription<sensor_msgs::msg::LaserScan>(
-        "/fastbot_1/scan", 10,
+        "/scan", 10,
         std::bind(&TestService::laserscan_callback, this,
                   std::placeholders::_1),
         sub_options);

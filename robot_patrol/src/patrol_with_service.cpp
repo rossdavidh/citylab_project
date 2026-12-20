@@ -21,14 +21,14 @@ public:
     mutuallyexclusive_group_2_ = this->create_callback_group(
         rclcpp::CallbackGroupType::MutuallyExclusive);
 
-    publisher_ = this->create_publisher<geometry_msgs::msg::Twist>(
-        "/fastbot_1/cmd_vel", 10);
+    publisher_ =
+        this->create_publisher<geometry_msgs::msg::Twist>("/cmd_vel", 10);
 
     // Set up laserscan for first callback group
     rclcpp::SubscriptionOptions sub_options;
     sub_options.callback_group = mutuallyexclusive_group_1_;
     subscriber_laser_ = this->create_subscription<sensor_msgs::msg::LaserScan>(
-        "/fastbot_1/scan", 10,
+        "/scan", 10,
         std::bind(&Patrol::laserscan_callback, this, std::placeholders::_1),
         sub_options);
 
