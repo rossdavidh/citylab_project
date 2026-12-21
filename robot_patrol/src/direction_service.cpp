@@ -40,6 +40,7 @@ private:
 
     // if this is our first call, define the sector ranges
     if ((sectors["Left"].first < 1) && (sectors["Left"].second < 1)) {
+      idx_max = static_cast<int>(laser_data.ranges.size()) - 1;
       auto rad_conv = M_PI / 180;
       int thirty_deg =
           static_cast<int>(((30 * rad_conv) - laser_data.angle_min) /
@@ -75,18 +76,24 @@ private:
     for (const auto &sector : sectors) {
       int start_idx = sector.second.first;
       int end_idx = sector.second.second;
-      auto dist = laser_data.range_min;
+      auto dist = 0.0;
 
       // Ensure the index range is within bounds
       if ((start_idx <= idx_max) && (end_idx <= idx_max)) {
 
-        for (auto it = start_idx; it != end_idx; it++) {
+        for (auto it = start_idx; it <= end_idx; it++) {
           if (std::isnan(dist)) {
             continue;
           }
+          if ((laser_data.ranges[it] > laser_data.range_max) ||
+              (laser_data.ranges[it] < laser_data.range_min)) {
+            continue;
+          }
           // treat inf as range_max
-          if (!std::isfinite(dist)) {
+          if (!std::isfinite(dist) && (std::isfinite(laser_data.range_max))) {
             dist = laser_data.range_max;
+          } else if (!std::isfinite(dist)) {
+            dist = 1.0;
           } else {
             dist = laser_data.ranges[it];
           }
@@ -106,12 +113,14 @@ private:
                          "Sector map has invalid sector name!");
           }
         }
-      } else {
+      }
+      /* else {
         RCLCPP_ERROR(this->get_logger(),
                      ("odd index: " + std::to_string(start_idx) + ", " +
-                      std::to_string(end_idx))
+                      std::to_string(end_idx) + ", max " +
+                      std::to_string(idx_max))
                          .c_str());
-      }
+      }*/
     }
     auto answer = "";
     /*RCLCPP_INFO(this->get_logger(),
